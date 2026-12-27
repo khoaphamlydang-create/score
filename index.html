@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chấm Điểm Poster Tổng Kết Bệnh Viện</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-3 sm:p-5 text-slate-800">
+  <div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-4">
+      <div class="text-center">
+        <p class="text-xl sm:text-3xl font-black uppercase tracking-wide text-teal-800 leading-tight">
+          POSTER TỔNG KẾT HOẠT ĐỘNG BỆNH VIỆN 2026 &amp; MỪNG XUÂN ĐINH MÙI 2027
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2 mt-1">
+        <span id="badge-mode" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
+          Đang tải...
+        </span>
+        <button id="btn-logout" type="button" onclick="logoutJudge()"
+                class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800">
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+
+    <div id="view-login" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <h2 class="font-bold text-base text-slate-900 mb-1">Chọn Giám Khảo Chấm Điểm</h2>
+      <p class="text-xs text-slate-500 mb-4">Chọn mã / tên giám khảo trong danh sách để bắt đầu chấm poster.</p>
+
+      <div class="space-y-3.5 max-w-md">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Danh sách giám khảo</label>
+          <select id="judge-select"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="">-- Chọn giám khảo --</option>
+          </select>
+        </div>
+        <button id="btn-login" type="button" onclick="loginJudge()"
+                class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+          Bắt Đầu Chấm Điểm
+        </button>
+        <p id="login-msg" class="text-sm font-medium text-red-600"></p>
+      </div>
+    </div>
+
+    <div id="view-list" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-bold text-base text-slate-800">Danh Sách Poster Khoa / Phòng</h2>
+          <p id="logged-judge-info" class="text-xs text-teal-800 font-semibold mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="openScoreModal()" class="text-sm text-amber-700 hover:underline font-semibold">
+            Xem điểm
+          </button>
+          <button type="button" onclick="loadData()" class="text-sm text-teal-700 hover:underline font-medium">
+            Làm mới
+          </button>
+          <button type="button" onclick="logoutJudge()" class="text-sm text-rose-600 hover:underline font-medium">
+            Đổi giám khảo
+          </button>
+        </div>
+      </div>
+      <div id="poster-container" class="space-y-2.5 text-sm text-slate-600">
+        Đang tải danh sách poster...
+      </div>
+    </div>
+
+    <div id="view-form" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+      <button type="button" onclick="backToList()" class="text-sm text-teal-700 hover:underline font-medium mb-3 inline-block">
+        ← Quay lại danh sách poster
+      </button>
+
+      <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-5">
+        <div class="text-xs font-bold text-teal-800" id="selected-id"></div>
+        <div class="text-lg font-bold text-slate-900 mt-0.5" id="selected-dept"></div>
+        <div class="text-sm text-slate-700 mt-1" id="selected-title"></div>
+      </div>
+
+      <div id="poster-image-box" class="hidden mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wide text-slate-600">Hình ảnh poster</span>
+          <div class="flex items-center gap-3">
+            <a id="poster-image-external-link" href="#" target="_blank" rel="noopener noreferrer"
+               class="text-xs font-semibold text-slate-600 hover:underline">
+              Mở ảnh tab mới
+            </a>
+            <button type="button" onclick="togglePosterZoom()"
+                    class="text-xs font-semibold text-teal-700 hover:underline">
+              Phóng to / Thu nhỏ
+            </button>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-xl bg-white border border-slate-200 flex justify-center">
+          <img id="selected-poster-img" src="" alt="Hình poster" referrerpolicy="no-referrer"
+               onclick="togglePosterZoom()"
+               onerror="handlePosterImageError()"
+               class="max-h-96 w-auto object-contain cursor-zoom-in transition-all duration-200">
+        </div>
+        <p id="poster-image-msg" class="hidden text-xs text-amber-700 mt-2"></p>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Giám khảo đang chấm</label>
+        <input id="judge-name" type="text" readonly
+               class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800">
+      </div>
+
+      <div id="criteria-container" class="space-y-4"></div>
+
+      <div class="mt-5">
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Ghi chú / Nhận xét thêm</label>
+        <input id="note-input" type="text" placeholder="Ghi chú nếu cần..."
+               class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+      </div>
+
+      <div class="sticky bottom-3 mt-5 bg-white/95 backdrop-blur border border-slate-300 rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs text-slate-500 block">Tổng điểm hiện tại</span>
+          <span id="total-score" class="text-2xl font-bold text-teal-700">0 / 10</span>
+        </div>
+        <button id="btn-submit" type="button" onclick="submitForm()"
+                class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition">
+          Gửi Kết Quả Chấm Điểm
+        </button>
+      </div>
+
+      <p id="status-msg" class="text-sm font-medium text-center mt-3"></p>
+    </div>
+  </div>
+
+  <div id="score-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 p-3 sm:p-5 overflow-y-auto">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 p-4 sm:p-6 my-4">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg text-slate-900">Bảng Xem Điểm Nhanh</h3>
+          <p class="text-xs text-slate-500">Điểm trung bình &amp; chi tiết từng giám khảo đã chấm</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="fetchScoreModalData()"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">
+            Cập nhật
+          </button>
+          <button type="button" onclick="closeScoreModal()"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-800 hover:bg-slate-300">
+            Đóng
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <input id="score-modal-search" type="text" oninput="renderScoreModal()"
+               placeholder="Lọc theo mã poster, khoa/phòng hoặc tên đề tài..."
+               class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+      </div>
+
+      <div id="score-modal-body" class="mt-3 space-y-2.5 text-sm text-slate-700">
+        Đang tải bảng điểm...
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_API_URL = 'DAN_LINK_WEB_APP_EXEC_CUA_BAN';
+    const MAX_TOTAL_SCORE = 10;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    var INITIAL_POSTER_ID = (urlParams.get('poster') || '').trim();
+    var ACCESS_SOURCE = (urlParams.get('src') || 'link').trim().toLowerCase() === 'qr' ? 'qr' : 'link';
+
+    var POSTERS = [];
+    var JUDGES = [];
+    var SCORE_REPORT_DATA = [];
+    var ACTIVE_POSTER = null;
+    var CURRENT_JUDGE = null;
+    var CURRENT_POSTER_IMAGE_URL = '';
+
+    var CRITERIA_DEFS = [
+      { idx: 0, max: 0.25, part: 'A. Giới thiệu đơn vị (Tối đa 1đ)', label: '1. Logo Bệnh viện (Tối đa 0.25đ)', opts: [0, 0.25] },
+      { idx: 1, max: 0.25, part: 'A. Giới thiệu đơn vị (Tối đa 1đ)', label: '2. Tên đơn vị - Slogan của đơn vị (Tối đa 0.25đ)', opts: [0, 0.1, 0.25] },
+      { idx: 2, max: 0.25, part: 'A. Giới thiệu đơn vị (Tối đa 1đ)', label: '3. Thể hiện năm làm poster (Tối đa 0.25đ)', opts: [0, 0.25] },
+      { idx: 3, max: 0.25, part: 'A. Giới thiệu đơn vị (Tối đa 1đ)', label: '4. Số lượng và cơ cấu nhân sự tại khoa (Tối đa 0.25đ)', opts: [0, 0.25] },
+      { idx: 4, max: 1.5,  part: 'B. Hoạt động chuyên môn năm 2026 (Tối đa 2đ)', label: '5. Hoạt động tiêu biểu nổi bật trong năm (Tối đa 1.5đ)', opts: [0, 1, 1.5] },
+      { idx: 5, max: 0.5,  part: 'B. Hoạt động chuyên môn năm 2026 (Tối đa 2đ)', label: '6. Hoạt động thường quy trong năm (Tối đa 0.5đ)', opts: [0, 0.25, 0.5] },
+      { idx: 6, max: 0.5,  part: 'C. Hoạt động phát triển khoa học công nghệ, đổi mới sáng tạo & chuyển đổi số (Tối đa 3đ)', label: '7. Tham gia đề tài cấp bộ (có hình ảnh & chú thích) (Tối đa 0.5đ)', opts: [0, 0.5] },
+      { idx: 7, max: 0.5,  part: 'C. Hoạt động phát triển khoa học công nghệ, đổi mới sáng tạo & chuyển đổi số (Tối đa 3đ)', label: '8. Tham gia đề tài sở KHCN (có hình ảnh & chú thích) (Tối đa 0.5đ)', opts: [0, 0.5] },
+      { idx: 8, max: 1,    part: 'C. Hoạt động phát triển khoa học công nghệ, đổi mới sáng tạo & chuyển đổi số (Tối đa 3đ)', label: '9. Phương pháp mới, kỹ thuật mới (có hình ảnh & chú thích) (Tối đa 1đ)', opts: [0, 1] },
+      { idx: 9, max: 1,    part: 'C. Hoạt động phát triển khoa học công nghệ, đổi mới sáng tạo & chuyển đổi số (Tối đa 3đ)', label: '10. Ứng dụng chuyển đổi số (có hình ảnh & chú thích) (Tối đa 1đ)', opts: [0, 1] },
+      { idx: 10, max: 1,   part: 'D. Phương hướng hoạt động năm 2027 (Tối đa 1đ)', label: '11. Có nội dung cụ thể (Tối đa 1đ)', opts: [0, 1] },
+      { idx: 11, max: 1,   part: 'E. Hoạt động đoàn thể (Tối đa 1đ)', label: '12. Tham gia hoạt động trong BV & cộng đồng (có hình ảnh & chú thích) (Tối đa 1đ)', opts: [0, 1] },
+      { idx: 12, max: 0.5, part: 'F. Hình thức trình bày (Tối đa 2đ)', label: '13. Đúng kích thước, chất liệu khung theo thông báo (Tối đa 0.5đ)', opts: [0, 0.5] },
+      { idx: 13, max: 0.5, part: 'F. Hình thức trình bày (Tối đa 2đ)', label: '14. Trình bày khoa học, thiết kế đẹp mắt (Tối đa 0.5đ)', opts: [0, 0.25, 0.5] },
+      { idx: 14, max: 0.5, part: 'F. Hình thức trình bày (Tối đa 2đ)', label: '15. Ý tưởng trình bày mới lạ, độc đáo (Tối đa 0.5đ)', opts: [0, 0.25, 0.5] },
+      { idx: 15, max: 0.5, part: 'F. Hình thức trình bày (Tối đa 2đ)', label: '16. Ngôn ngữ rõ ràng, màu sắc hài hòa (Tối đa 0.5đ)', opts: [0, 0.25, 0.5] }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\r?\n/g, ' ');
+    }
+
+    function callJsonp(params, timeoutMs) {
+      timeoutMs = timeoutMs || 15000;
+      return new Promise(function(resolve, reject) {
+        var cbName = 'gkCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        var script = document.createElement('script');
+        var done = false;
+
+        function cleanup() {
+          if (timer) clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        var timer = setTimeout(function() {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error('Hết thời gian chờ phản hồi từ Apps Script.'));
+        }, timeoutMs);
+
+        window[cbName] = function(json) {
+          if (done) return;
+          done = true;
+          cleanup();
+          if (json && json.ok === false) {
+            reject(new Error(json.error || 'Lỗi từ Apps Script.'));
+          } else {
+            resolve(json || {});
+          }
+        };
+
+        script.onerror = function() {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error('Không thể tải dữ liệu từ Apps Script.'));
+        };
+
+        var q = new URLSearchParams(Object.assign({}, params, { callback: cbName }));
+        script.src = APPS_SCRIPT_API_URL + '?' + q.toString();
+        document.body.appendChild(script);
+      });
+    }
+
+    async function callApi(action, data) {
+      var res = await fetch(APPS_SCRIPT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action }, data || {}))
+      });
+      var text = await res.text();
+      var json;
+      try {
+        json = JSON.parse(text);
+      } catch (e) {
+        throw new Error('Phản hồi từ server không hợp lệ.');
+      }
+      if (json && json.ok === false) {
+        throw new Error(json.error || 'Lỗi từ server.');
+      }
+      return json;
+    }
+
+    function normalizeImageUrl(url) {
+      var clean = String(url || '').trim();
+      if (!clean) return '';
+      var match = clean.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{20,})/);
+      if (match && match[1]) {
+        return 'https://lh3.googleusercontent.com/d/' + match[1];
+      }
+      return clean;
+    }
+
+    function extractScoreFromNoteJs(noteText) {
+      var raw = String(noteText || '').trim();
+      if (!raw) return null;
+      var match = raw.match(/(?:tổng\s*điểm|điểm)?\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+      if (!match || !match[1]) return null;
+      var num = Number(match[1].replace(',', '.'));
+      if (isNaN(num) || num < 0 || num > MAX_TOTAL_SCORE) return null;
+      return Math.round(num * 100) / 100;
+    }
+
+    function getEffectiveScore(criteriaTotal, noteText) {
+      var cNum = Number(criteriaTotal);
+      var cleanC = (isNaN(cNum) || cNum < 0) ? 0 : Math.round(cNum * 100) / 100;
+      var fromNote = extractScoreFromNoteJs(noteText);
+      if (fromNote !== null) {
+        return Math.round(Math.max(cleanC, fromNote) * 100) / 100;
+      }
+      return cleanC;
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      renderCriteriaForm();
+      populateJudgeSelect();
+
+      try {
+        var saved = sessionStorage.getItem('POSTER_JUDGE_USER');
+        if (saved) CURRENT_JUDGE = JSON.parse(saved);
+      } catch (e) {}
+
+      callJsonp({ action: 'judges' })
+        .then(function(res) {
+          if (res && Array.isArray(res.judges) && res.judges.length > 0) {
+            JUDGES = res.judges;
+            populateJudgeSelect();
+          }
+        })
+        .catch(function() {});
+
+      if (CURRENT_JUDGE && CURRENT_JUDGE.name) {
+        onLoggedIn();
+      } else {
+        showLoginView();
+      }
+    });
+
+    function populateJudgeSelect() {
+      var select = document.getElementById('judge-select');
+      if (!select) return;
+      var list = Array.isArray(JUDGES) ? JUDGES : [];
+      select.innerHTML = '<option value="">-- Chọn giám khảo --</option>' +
+        list.map(function(j, idx) {
+          var label = (j && j.code ? j.code + ' - ' : '') + (j && j.name ? j.name : '');
+          return '<option value="' + idx + '">' + escapeHtml(label) + '</option>';
+        }).join('');
+    }
+
+    function isPosterAssigned(posterId) {
+      if (!CURRENT_JUDGE) return false;
+      var assigned = Array.isArray(CURRENT_JUDGE.assignedPosters) ? CURRENT_JUDGE.assignedPosters : [];
+      if (assigned.length === 0) return true;
+      return assigned.indexOf(String(posterId || '').trim().toUpperCase()) !== -1;
+    }
+
+    function showLoginView() {
+      document.getElementById('view-login').classList.remove('hidden');
+      document.getElementById('view-list').classList.add('hidden');
+      document.getElementById('view-form').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function onLoggedIn() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-list').classList.remove('hidden');
+      document.getElementById('view-form').classList.add('hidden');
+
+      document.getElementById('logged-judge-info').innerText =
+        'Giám khảo: ' + CURRENT_JUDGE.name + ' (' + CURRENT_JUDGE.code + ')';
+      document.getElementById('judge-name').value = CURRENT_JUDGE.name;
+
+      renderPosters();
+      loadData();
+    }
+
+    function loginJudge() {
+      var select = document.getElementById('judge-select');
+      var msg = document.getElementById('login-msg');
+      msg.innerText = '';
+
+      var list = Array.isArray(JUDGES) ? JUDGES : [];
+      var idx = parseInt(select.value, 10);
+      if (isNaN(idx) || !list[idx]) {
+        msg.innerText = 'Vui lòng chọn một giám khảo trong danh sách.';
+        msg.className = 'text-sm font-medium text-red-600';
+        return;
+      }
+
+      var chosen = list[idx];
+      CURRENT_JUDGE = {
+        code: chosen.code,
+        name: chosen.name,
+        assignedPosters: Array.isArray(chosen.assignedPosters) ? chosen.assignedPosters : []
+      };
+
+      try {
+        sessionStorage.setItem('POSTER_JUDGE_USER', JSON.stringify(CURRENT_JUDGE));
+      } catch (e) {}
+
+      onLoggedIn();
+    }
+
+    function logoutJudge() {
+      CURRENT_JUDGE = null;
+      ACTIVE_POSTER = null;
+      try { sessionStorage.removeItem('POSTER_JUDGE_USER'); } catch (e) {}
+      var select = document.getElementById('judge-select');
+      if (select) select.value = '';
+      document.getElementById('login-msg').innerText = '';
+      showLoginView();
+    }
+
+    function renderCriteriaForm() {
+      var container = document.getElementById('criteria-container');
+      var lastPart = '';
+      var html = '';
+
+      CRITERIA_DEFS.forEach(function(item) {
+        if (item.part !== lastPart) {
+          lastPart = item.part;
+          html += '<div class="pt-2 pb-1 border-b border-slate-200 font-bold text-sm text-teal-800">' +
+                  escapeHtml(item.part) + '</div>';
+        }
+
+        var buttonsHtml = item.opts.map(function(val) {
+          return '<button type="button" data-idx="' + item.idx + '" data-val="' + val + '" ' +
+                 'onclick="setCriterion(' + item.idx + ', ' + val + ')" ' +
+                 'class="tc-btn-' + item.idx + ' px-3 py-1.5 rounded-lg border text-xs font-semibold transition ' +
+                 (val === 0
+                   ? 'bg-teal-700 text-white border-teal-700'
+                   : 'border-slate-300 bg-slate-50 hover:bg-teal-50 hover:border-teal-500 text-slate-700') + '">' +
+                 val + ' đ</button>';
+        }).join('');
+
+        html += '<div class="p-3 rounded-xl border border-slate-200 bg-white">' +
+                '<div class="text-sm font-medium text-slate-800 mb-2">' + escapeHtml(item.label) + '</div>' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="flex flex-wrap gap-1.5">' + buttonsHtml + '</div>' +
+                '<input id="tc_' + item.idx + '" type="text" readonly value="0" tabindex="-1" ' +
+                'class="w-20 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-sm font-bold text-teal-800 text-center cursor-default select-none focus:outline-none">' +
+                '</div></div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    function setCriterion(idx, val) {
+      var opts = CRITERIA_DEFS[idx].opts;
+      var numVal = Number(val);
+      var safeVal = (opts.indexOf(numVal) !== -1) ? numVal : 0;
+
+      document.getElementById('tc_' + idx).value = safeVal;
+
+      document.querySelectorAll('.tc-btn-' + idx).forEach(function(btn) {
+        var btnVal = Number(btn.getAttribute('data-val'));
+        if (btnVal === safeVal) {
+          btn.className = 'tc-btn-' + idx + ' px-3 py-1.5 rounded-lg border text-xs font-semibold transition bg-teal-700 text-white border-teal-700';
+        } else {
+          btn.className = 'tc-btn-' + idx + ' px-3 py-1.5 rounded-lg border text-xs font-semibold transition border-slate-300 bg-slate-50 hover:bg-teal-50 hover:border-teal-500 text-slate-700';
+        }
+      });
+
+      calcTotal();
+    }
+
+    function calcTotal() {
+      var sum = 0;
+      for (var i = 0; i < 16; i++) {
+        var v = parseFloat(document.getElementById('tc_' + i).value);
+        if (!isNaN(v)) sum += Math.min(Math.max(v, 0), CRITERIA_DEFS[i].max);
+      }
+      var rounded = Math.round(sum * 100) / 100;
+      var totalEl = document.getElementById('total-score');
+      var btnSubmit = document.getElementById('btn-submit');
+
+      totalEl.innerText = rounded + ' / ' + MAX_TOTAL_SCORE;
+      if (rounded > MAX_TOTAL_SCORE) {
+        totalEl.className = 'text-2xl font-bold text-red-600';
+        btnSubmit.disabled = true;
+        btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        totalEl.className = 'text-2xl font-bold text-teal-700';
+        btnSubmit.disabled = false;
+        btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+      return rounded;
+    }
+
+    function resetFormScores() {
+      for (var i = 0; i < 16; i++) setCriterion(i, 0);
+      document.getElementById('note-input').value = '';
+      calcTotal();
+    }
+
+    function loadData() {
+      var container = document.getElementById('poster-container');
+      container.innerHTML = 'Đang kết nối tới Google Sheets...';
+      var judgeName = (CURRENT_JUDGE && CURRENT_JUDGE.name) ? CURRENT_JUDGE.name : '';
+
+      callJsonp({ action: 'posters', judgeName: judgeName })
+        .then(function(res) {
+          POSTERS = Array.isArray(res.posters) ? res.posters : [];
+          renderPosters();
+          if (INITIAL_POSTER_ID) {
+            selectPosterById(INITIAL_POSTER_ID);
+          }
+        })
+        .catch(function(err) {
+          container.innerHTML = '<div class="text-red-600 font-semibold">Lỗi tải dữ liệu: ' +
+            escapeHtml((err && err.message) ? err.message : String(err)) + '</div>';
+        });
+    }
+
+    function renderPosters() {
+      var container = document.getElementById('poster-container');
+      if (!Array.isArray(POSTERS) || POSTERS.length === 0) {
+        container.innerHTML = '<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800">Chưa có poster trong tab DanhSachPoster.</div>';
+        return;
+      }
+
+      var visiblePosters = POSTERS.filter(function(p) { return isPosterAssigned(p.id); });
+      if (visiblePosters.length === 0) {
+        container.innerHTML = '<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800">Giám khảo hiện tại chưa được phân công poster nào để chấm.</div>';
+        return;
+      }
+
+      container.innerHTML = visiblePosters.map(function(p) {
+        var doneByMe = Boolean(p.scoredByMe);
+        var hasScore = typeof p.myScore === 'number' && !isNaN(p.myScore);
+        var scoreValue = hasScore ? p.myScore : 0;
+
+        var scoreBadge = doneByMe
+          ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Đã chấm • ' + escapeHtml(scoreValue + ' đ') + '</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Chưa chấm</span>';
+
+        var cardBorderClass = doneByMe
+          ? 'border-emerald-300 bg-emerald-50/30 hover:border-emerald-500'
+          : 'border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50';
+
+        return '<button type="button" onclick="selectPosterById(\'' + escapeJs(p.id) + '\')" ' +
+               'class="w-full text-left p-3.5 rounded-xl border ' + cardBorderClass + ' transition">' +
+               '<div class="flex flex-wrap items-center justify-between gap-2">' +
+               '<div><span class="font-bold text-teal-800">' + escapeHtml(p.id) + '</span> ' +
+               '<span class="text-xs font-semibold text-slate-600">• ' + escapeHtml(p.dept) + '</span></div>' +
+               '<div class="flex items-center gap-1.5">' + scoreBadge + '</div>' +
+               '</div>' +
+               '<div class="text-sm text-slate-800 font-medium mt-1">' + escapeHtml(p.title) + '</div>' +
+               '</button>';
+      }).join('');
+    }
+
+    function selectPosterById(id) {
+      if (!CURRENT_JUDGE || !id) return;
+      if (!isPosterAssigned(id)) {
+        INITIAL_POSTER_ID = '';
+        return;
+      }
+
+      var found = POSTERS.find(function(item) {
+        return String(item.id).toLowerCase() === String(id).toLowerCase();
+      });
+
+      if (!found) {
+        document.getElementById('status-msg').innerText = 'Không tìm thấy mã poster: ' + id;
+        document.getElementById('status-msg').className = 'text-sm font-medium text-center text-red-600 mt-3';
+        return;
+      }
+
+      ACTIVE_POSTER = found;
+      document.getElementById('selected-id').innerText = 'Mã poster: ' + found.id;
+      document.getElementById('selected-dept').innerText = found.dept || '';
+      document.getElementById('selected-title').innerText = found.title || '';
+      document.getElementById('judge-name').value = CURRENT_JUDGE.name;
+      document.getElementById('status-msg').innerText = '';
+      resetFormScores();
+
+      var imgBox = document.getElementById('poster-image-box');
+      var imgEl = document.getElementById('selected-poster-img');
+      var imgLinkEl = document.getElementById('poster-image-external-link');
+      var imgMsgEl = document.getElementById('poster-image-msg');
+      var resolvedImg = normalizeImageUrl(found.imageUrl || '');
+
+      if (imgBox && imgEl) {
+        imgEl.classList.remove('max-h-none', 'w-full', 'cursor-zoom-out', 'hidden');
+        imgEl.classList.add('max-h-96', 'w-auto', 'cursor-zoom-in');
+        if (imgMsgEl) {
+          imgMsgEl.innerText = '';
+          imgMsgEl.classList.add('hidden');
+        }
+        if (resolvedImg) {
+          CURRENT_POSTER_IMAGE_URL = resolvedImg;
+          if (imgLinkEl) {
+            imgLinkEl.href = resolvedImg;
+            imgLinkEl.classList.remove('hidden');
+          }
+          imgEl.src = '';
+          imgEl.src = resolvedImg;
+          imgBox.classList.remove('hidden');
+        } else {
+          CURRENT_POSTER_IMAGE_URL = '';
+          imgEl.src = '';
+          imgBox.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('view-list').classList.add('hidden');
+      document.getElementById('view-form').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handlePosterImageError() {
+      var imgEl = document.getElementById('selected-poster-img');
+      var imgMsgEl = document.getElementById('poster-image-msg');
+      if (imgEl) imgEl.classList.add('hidden');
+      if (imgMsgEl) {
+        imgMsgEl.innerText = 'Không tải được ảnh trực tiếp trong khung này. Hãy bấm "Mở ảnh tab mới" ở góc trên để kiểm tra.';
+        imgMsgEl.classList.remove('hidden');
+      }
+    }
+
+    function togglePosterZoom() {
+      var imgEl = document.getElementById('selected-poster-img');
+      if (!imgEl || !imgEl.src) return;
+      var isZoomed = imgEl.classList.contains('max-h-none');
+      if (isZoomed) {
+        imgEl.classList.remove('max-h-none', 'w-full', 'cursor-zoom-out');
+        imgEl.classList.add('max-h-96', 'w-auto', 'cursor-zoom-in');
+      } else {
+        imgEl.classList.remove('max-h-96', 'w-auto', 'cursor-zoom-in');
+        imgEl.classList.add('max-h-none', 'w-full', 'cursor-zoom-out');
+      }
+    }
+
+    function backToList() {
+      INITIAL_POSTER_ID = '';
+      ACTIVE_POSTER = null;
+      document.getElementById('view-form').classList.add('hidden');
+      document.getElementById('view-list').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function submitForm() {
+      var judge = (CURRENT_JUDGE && CURRENT_JUDGE.name) ? CURRENT_JUDGE.name.trim() : '';
+      var msgEl = document.getElementById('status-msg');
+      var btn = document.getElementById('btn-submit');
+
+      if (!ACTIVE_POSTER || !judge) return;
+      if (!isPosterAssigned(ACTIVE_POSTER.id)) {
+        msgEl.innerText = 'Bạn không được chỉ định chấm poster này.';
+        msgEl.className = 'text-sm font-medium text-center text-red-600 mt-3';
+        return;
+      }
+
+      var criteria = [];
+      var localTotal = 0;
+      for (var i = 0; i < 16; i++) {
+        var v = parseFloat(document.getElementById('tc_' + i).value);
+        var val = isNaN(v) ? 0 : v;
+        criteria.push(val);
+        localTotal += val;
+      }
+      localTotal = Math.round(localTotal * 100) / 100;
+
+      var noteVal = document.getElementById('note-input').value.trim();
+      var effectiveTotal = getEffectiveScore(localTotal, noteVal);
+
+      var payload = {
+        posterId: ACTIVE_POSTER.id,
+        judgeCode: CURRENT_JUDGE.code,
+        judgeName: judge,
+        criteria: criteria,
+        method: ACCESS_SOURCE,
+        note: noteVal
+      };
+
+      btn.disabled = true;
+      btn.innerText = 'Đang lưu...';
+      msgEl.innerText = '';
+
+      try {
+        var res = await callApi('saveScore', payload);
+        var savedScore = (res && typeof res.total === 'number' && !isNaN(res.total)) ? res.total : effectiveTotal;
+
+        POSTERS = POSTERS.map(function(p) {
+          if (p.id === payload.posterId) {
+            return Object.assign({}, p, {
+              judgeCount: res.judgeCount,
+              maxJudges: res.maxJudges,
+              scoredByMe: true,
+              myScore: savedScore
+            });
+          }
+          return p;
+        });
+
+        INITIAL_POSTER_ID = '';
+        ACTIVE_POSTER = null;
+        resetFormScores();
+        renderPosters();
+        backToList();
+      } catch (err) {
+        msgEl.innerText = 'Lỗi khi lưu: ' + ((err && err.message) ? err.message : String(err));
+        msgEl.className = 'text-sm font-medium text-center text-red-600 mt-3';
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Gửi Kết Quả Chấm Điểm';
+      }
+    }
+
+    function openScoreModal() {
+      document.getElementById('score-modal').classList.remove('hidden');
+      fetchScoreModalData();
+    }
+
+    function closeScoreModal() {
+      document.getElementById('score-modal').classList.add('hidden');
+    }
+
+    function fetchScoreModalData() {
+      var bodyEl = document.getElementById('score-modal-body');
+      bodyEl.innerHTML = '<div class="py-6 text-center text-sm text-slate-500">Đang tải điểm từ Google Sheets...</div>';
+
+      callJsonp({ action: 'report' })
+        .then(function(res) {
+          SCORE_REPORT_DATA = Array.isArray(res.report) ? res.report : [];
+          renderScoreModal();
+        })
+        .catch(function(err) {
+          bodyEl.innerHTML = '<div class="py-4 text-center text-sm text-red-600 font-semibold">Lỗi tải điểm: ' +
+            escapeHtml((err && err.message) ? err.message : String(err)) + '</div>';
+        });
+    }
+
+    function renderScoreModal() {
+      var bodyEl = document.getElementById('score-modal-body');
+      var q = (document.getElementById('score-modal-search').value || '').trim().toLowerCase();
+      var list = Array.isArray(SCORE_REPORT_DATA) ? SCORE_REPORT_DATA : [];
+
+      var filtered = list.filter(function(item) {
+        if (!q) return true;
+        return String(item.id || '').toLowerCase().indexOf(q) !== -1 ||
+               String(item.dept || '').toLowerCase().indexOf(q) !== -1 ||
+               String(item.title || '').toLowerCase().indexOf(q) !== -1;
+      });
+
+      if (!filtered.length) {
+        bodyEl.innerHTML = '<div class="py-6 text-center text-sm text-slate-400">Không có dữ liệu điểm phù hợp.</div>';
+        return;
+      }
+
+      bodyEl.innerHTML = filtered.map(function(item) {
+        var entries = Array.isArray(item.entries) ? item.entries : [];
+        var entriesHtml = entries.length
+          ? '<div class="mt-2 space-y-1 text-xs text-slate-600">' +
+            entries.map(function(e) {
+              return '<div class="flex justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg">' +
+                     '<span>' + escapeHtml(e.judge || '') + (e.note ? ' — ' + escapeHtml(e.note) : '') + '</span>' +
+                     '<strong class="text-teal-800">' + escapeHtml(e.total) + ' đ</strong></div>';
+            }).join('') + '</div>'
+          : '<div class="mt-1.5 text-xs text-slate-400">Chưa có giám khảo chấm.</div>';
+
+        return '<div class="p-3.5 rounded-xl border border-slate-200 bg-white">' +
+               '<div class="flex flex-wrap items-center justify-between gap-2">' +
+               '<div><span class="font-bold text-teal-800">' + escapeHtml(item.id) + '</span> ' +
+               '<span class="text-xs font-semibold text-slate-600">• ' + escapeHtml(item.dept || '') + '</span></div>' +
+               '<div class="text-sm font-bold text-teal-700">TB: ' + escapeHtml(item.avgTotal) + ' đ (' + escapeHtml(item.judgeCount) + '/' + escapeHtml(item.maxJudges) + ')</div>' +
+               '</div>' +
+               '<div class="text-sm font-medium text-slate-800 mt-1">' + escapeHtml(item.title || '') + '</div>' +
+               entriesHtml +
+               '</div>';
+      }).join('');
+    }
+  </script>
+</body>
+</html>
