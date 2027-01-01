@@ -3,16 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Chấm Điểm Poster</title>
+  <title>Chấm Điểm Poster Dự Thi — BV Chợ Rẫy</title>
+  <meta name="description" content="Hệ thống chấm điểm poster tổng kết hoạt động Bệnh viện Chợ Rẫy 2026 & Mừng Xuân Đinh Mùi 2027." />
+
+  <!-- Open Graph (Zalo, Facebook, Messenger) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://khoaphamlydang-create.github.io/vote-poster-otp/" />
+  <meta property="og:title" content="Chấm Điểm Poster Dự Thi — BV Chợ Rẫy" />
+  <meta property="og:description" content="Dành cho Ban Giám Khảo chấm điểm poster tổng kết hoạt động năm 2026." />
+  <meta property="og:image" content="https://khoaphamlydang-create.github.io/vote-poster-otp/maivang.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter / Link card fallback -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Chấm Điểm Poster Dự Thi — BV Chợ Rẫy" />
+  <meta name="twitter:description" content="Dành cho Ban Giám Khảo chấm điểm poster tổng kết hoạt động năm 2026." />
+  <meta name="twitter:image" content="https://khoaphamlydang-create.github.io/vote-poster-otp/maivang.jpg" />
+
   <link rel="icon" type="image/png" href="./logo1.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-   .header-mai-bg {
-  background-color: #fefce8;
-  background-image: var(--header-bg-url, none);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+    .header-mai-bg {
+      background-color: #fefce8;
+      background-image: var(--header-bg-url, none);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
     }
   </style>
 </head>
@@ -21,106 +38,115 @@
   <header id="siteHeader" class="header-mai-bg shadow-md border-b border-amber-200/80">
     <img
       src="./maivang.jpg"
-      alt="Banner Bình chọn Poster Bệnh viện Chợ Rẫy"
+      alt="Banner Chấm Điểm Poster Bệnh viện Chợ Rẫy"
+      class="w-full h-auto block"
     />
-    </header>
-    <div class="w-full px-3 sm:px-6 pb-6 space-y-4">
-      <div id="view-login" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-        <h2 class="font-bold text-base text-slate-900 mb-1">Chọn Giám Khảo Chấm Điểm</h2>
-        <p class="text-xs text-slate-500 mb-4">Chọn mã / tên giám khảo trong danh sách để bắt đầu chấm poster.</p>
-        <div class="space-y-3.5 max-w-xl">
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Danh sách giám khảo</label>
-            <select id="judge-select"
-                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="">-- Chọn giám khảo --</option>
-            </select>
-          </div>
-          <button id="btn-login" type="button" onclick="loginJudge()"
-                  class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
-            Bắt Đầu Chấm Điểm
-          </button>
-          <p id="login-msg" class="text-sm font-medium text-red-600"></p>
+  </header>
+
+  <div class="w-full px-3 sm:px-6 pb-6 pt-4 space-y-4">
+    <!-- Màn hình chọn giám khảo -->
+    <div id="view-login" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <h2 class="font-bold text-base text-slate-900 mb-1">Chọn Giám Khảo Chấm Điểm</h2>
+      <p class="text-xs text-slate-500 mb-4">Chọn mã / tên giám khảo trong danh sách để bắt đầu chấm poster.</p>
+      <div class="space-y-3.5 max-w-xl">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Danh sách giám khảo</label>
+          <select id="judge-select"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="">-- Chọn giám khảo --</option>
+          </select>
         </div>
-      </div>
-      <div id="view-list" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="font-bold text-base text-slate-800">Danh Sách Poster Khoa / Phòng</h2>
-            <p id="logged-judge-info" class="text-xs text-teal-800 font-semibold mt-0.5"></p>
-          </div>
-          <div class="flex items-center gap-3">
-            <button type="button" onclick="openScoreModal()" class="text-sm text-amber-700 hover:underline font-semibold">
-              Xem điểm
-            </button>
-            <button type="button" onclick="loadData()" class="text-sm text-teal-700 hover:underline font-medium">
-              Làm mới
-            </button>
-            <button type="button" onclick="logoutJudge()" class="text-sm text-rose-600 hover:underline font-medium">
-              Đổi giám khảo
-            </button>
-          </div>
-        </div>
-        <div id="poster-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 text-sm text-slate-600">
-          Đang tải danh sách poster...
-        </div>
-      </div>
-      <div id="view-form" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
-        <button type="button" onclick="backToList()" class="text-sm text-teal-700 hover:underline font-medium mb-3 inline-block">
-          ← Quay lại danh sách poster
+        <button id="btn-login" type="button" onclick="loginJudge()"
+                class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+          Bắt Đầu Chấm Điểm
         </button>
-        <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-5">
-          <div class="text-xs font-bold text-teal-800" id="selected-id"></div>
-          <div class="text-lg font-bold text-slate-900 mt-0.5" id="selected-dept"></div>
-          <div class="text-sm text-slate-700 mt-1" id="selected-title"></div>
-        </div>
-        <div id="poster-image-box" class="hidden mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-3">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-bold uppercase tracking-wide text-slate-600">Hình ảnh poster</span>
-            <div class="flex items-center gap-3">
-              <a id="poster-image-external-link" href="#" target="_blank" rel="noopener noreferrer"
-                 class="text-xs font-semibold text-slate-600 hover:underline">
-                Mở ảnh tab mới
-              </a>
-              <button type="button" onclick="togglePosterZoom()"
-                      class="text-xs font-semibold text-teal-700 hover:underline">
-                Phóng to / Thu nhỏ
-              </button>
-            </div>
-          </div>
-          <div class="overflow-hidden rounded-xl bg-white border border-slate-200 flex justify-center">
-            <img id="selected-poster-img" src="" alt="Hình poster" referrerpolicy="no-referrer"
-                 onclick="togglePosterZoom()"
-                 onerror="handlePosterImageError()"
-                 class="max-h-96 w-auto object-contain cursor-zoom-in transition-all duration-200">
-          </div>
-          <p id="poster-image-msg" class="hidden text-xs text-amber-700 mt-2"></p>
-        </div>
-        <div class="mb-5">
-          <label class="block text-sm font-semibold text-slate-700 mb-1">Giám khảo đang chấm</label>
-          <input id="judge-name" type="text" readonly
-                 class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800">
-        </div>
-        <div id="criteria-container" class="space-y-4"></div>
-        <div class="mt-5">
-          <label class="block text-sm font-semibold text-slate-700 mb-1">Ghi chú / Nhận xét thêm</label>
-          <input id="note-input" type="text" placeholder="Ghi chú nếu cần..."
-                 class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
-        </div>
-        <div class="sticky bottom-3 mt-5 bg-white/95 backdrop-blur border border-slate-300 rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="text-xs text-slate-500 block">Tổng điểm hiện tại</span>
-            <span id="total-score" class="text-2xl font-bold text-teal-700">0 / 10</span>
-          </div>
-          <button id="btn-submit" type="button" onclick="submitForm()"
-                  class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition">
-            Gửi Kết Quả Chấm Điểm
-          </button>
-        </div>
-        <p id="status-msg" class="text-sm font-medium text-center mt-3"></p>
+        <p id="login-msg" class="text-sm font-medium text-red-600"></p>
       </div>
     </div>
+
+    <!-- Màn hình danh sách poster -->
+    <div id="view-list" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-bold text-base text-slate-800">Danh Sách Poster Khoa / Phòng</h2>
+          <p id="logged-judge-info" class="text-xs text-teal-800 font-semibold mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="openScoreModal()" class="text-sm text-amber-700 hover:underline font-semibold">
+            Xem điểm
+          </button>
+          <button type="button" onclick="loadData()" class="text-sm text-teal-700 hover:underline font-medium">
+            Làm mới
+          </button>
+          <button type="button" onclick="logoutJudge()" class="text-sm text-rose-600 hover:underline font-medium">
+            Đổi giám khảo
+          </button>
+        </div>
+      </div>
+      <div id="poster-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 text-sm text-slate-600">
+        Đang tải danh sách poster...
+      </div>
+    </div>
+
+    <!-- Màn hình chấm điểm 1 poster -->
+    <div id="view-form" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+      <button type="button" onclick="backToList()" class="text-sm text-teal-700 hover:underline font-medium mb-3 inline-block">
+        ← Quay lại danh sách poster
+      </button>
+      <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-5">
+        <div class="text-xs font-bold text-teal-800" id="selected-id"></div>
+        <div class="text-lg font-bold text-slate-900 mt-0.5" id="selected-dept"></div>
+        <div class="text-sm text-slate-700 mt-1" id="selected-title"></div>
+      </div>
+      <div id="poster-image-box" class="hidden mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wide text-slate-600">Hình ảnh poster</span>
+          <div class="flex items-center gap-3">
+            <a id="poster-image-external-link" href="#" target="_blank" rel="noopener noreferrer"
+               class="text-xs font-semibold text-slate-600 hover:underline">
+              Mở ảnh tab mới
+            </a>
+            <button type="button" onclick="togglePosterZoom()"
+                    class="text-xs font-semibold text-teal-700 hover:underline">
+              Phóng to / Thu nhỏ
+            </button>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-xl bg-white border border-slate-200 flex justify-center">
+          <img id="selected-poster-img" src="" alt="Hình poster"
+               loading="lazy" decoding="async" referrerpolicy="no-referrer"
+               onclick="togglePosterZoom()"
+               onerror="handlePosterImageError()"
+               class="max-h-96 w-auto object-contain cursor-zoom-in transition-all duration-200">
+        </div>
+        <p id="poster-image-msg" class="hidden text-xs text-amber-700 mt-2"></p>
+      </div>
+      <div class="mb-5">
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Giám khảo đang chấm</label>
+        <input id="judge-name" type="text" readonly
+               class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800">
+      </div>
+      <div id="criteria-container" class="space-y-4"></div>
+      <div class="mt-5">
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Ghi chú / Nhận xét thêm</label>
+        <input id="note-input" type="text" placeholder="Ghi chú nếu cần..."
+               class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+      </div>
+      <div class="sticky bottom-3 mt-5 bg-white/95 backdrop-blur border border-slate-300 rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs text-slate-500 block">Tổng điểm hiện tại</span>
+          <span id="total-score" class="text-2xl font-bold text-teal-700">0 / 10</span>
+        </div>
+        <button id="btn-submit" type="button" onclick="submitForm()"
+                class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition">
+          Gửi Kết Quả Chấm Điểm
+        </button>
+      </div>
+      <p id="status-msg" class="text-sm font-medium text-center mt-3"></p>
+    </div>
   </div>
+
+  <!-- Modal xem điểm nhanh -->
   <div id="score-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 p-3 sm:p-5 overflow-y-auto">
     <div class="max-w-6xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 p-4 sm:p-6 my-4">
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
@@ -149,19 +175,23 @@
       </div>
     </div>
   </div>
+
   <script>
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbycwwA2aDK0lFaxe8ae7XEpGFM76ts6Gp1p_CUBBHk4Cktnv6YAO3X2aYTMpadnaRYB/exec';
-    const HEADER_BG_IMAGE = './maivang.png';
+    const HEADER_BG_IMAGE = './maivang.jpg';
     const MAX_TOTAL_SCORE = 10;
+
     const urlParams = new URLSearchParams(window.location.search);
     var INITIAL_POSTER_ID = (urlParams.get('poster') || '').trim();
     var ACCESS_SOURCE = (urlParams.get('src') || 'link').trim().toLowerCase() === 'qr' ? 'qr' : 'link';
+
     var POSTERS = [];
     var JUDGES = [];
     var SCORE_REPORT_DATA = [];
     var ACTIVE_POSTER = null;
     var CURRENT_JUDGE = null;
     var CURRENT_POSTER_IMAGE_URL = '';
+
     var CRITERIA_DEFS = [
       { idx: 0, max: 0.25, part: 'A. Giới thiệu đơn vị (Tối đa 1đ)', label: '1. Logo Bệnh viện (Tối đa 0.25đ)', opts: [0, 0.25] },
       { idx: 1, max: 0.25, part: 'A. Giới thiệu đơn vị (Tối đa 1đ)', label: '2. Tên đơn vị - Slogan của đơn vị (Tối đa 0.25đ)', opts: [0, 0.1, 0.25] },
@@ -180,6 +210,7 @@
       { idx: 14, max: 0.5, part: 'F. Hình thức trình bày (Tối đa 2đ)', label: '15. Ý tưởng trình bày mới lạ, độc đáo (Tối đa 0.5đ)', opts: [0, 0.25, 0.5] },
       { idx: 15, max: 0.5, part: 'F. Hình thức trình bày (Tối đa 2đ)', label: '16. Ngôn ngữ rõ ràng, màu sắc hài hòa (Tối đa 0.5đ)', opts: [0, 0.25, 0.5] }
     ];
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -188,12 +219,14 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     }
+
     function escapeJs(str) {
       return String(str || '')
         .replace(/\\/g, '\\\\')
         .replace(/'/g, "\\'")
         .replace(/\r?\n/g, ' ');
     }
+
     function callJsonp(params, timeoutMs) {
       timeoutMs = timeoutMs || 15000;
       return new Promise(function(resolve, reject) {
@@ -232,6 +265,7 @@
         document.body.appendChild(script);
       });
     }
+
     async function callApi(action, data) {
       var res = await fetch(APPS_SCRIPT_API_URL, {
         method: 'POST',
@@ -250,6 +284,7 @@
       }
       return json;
     }
+
     function normalizeImageUrl(url) {
       var clean = String(url || '').replace(/[\r\n]+/g, '').trim();
       if (!clean) return '';
@@ -262,6 +297,7 @@
       }
       return clean;
     }
+
     function applyHeaderBackground() {
       var header = document.getElementById('siteHeader');
       if (!header) return;
@@ -280,6 +316,7 @@
       };
       tester.src = url;
     }
+
     function extractScoreFromNoteJs(noteText) {
       var raw = String(noteText || '').trim();
       if (!raw) return null;
@@ -289,6 +326,7 @@
       if (isNaN(num) || num < 0 || num > MAX_TOTAL_SCORE) return null;
       return Math.round(num * 100) / 100;
     }
+
     function getEffectiveScore(criteriaTotal, noteText) {
       var cNum = Number(criteriaTotal);
       var cleanC = (isNaN(cNum) || cNum < 0) ? 0 : Math.round(cNum * 100) / 100;
@@ -298,6 +336,7 @@
       }
       return cleanC;
     }
+
     window.addEventListener('DOMContentLoaded', function() {
       applyHeaderBackground();
       renderCriteriaForm();
@@ -320,6 +359,7 @@
         showLoginView();
       }
     });
+
     function populateJudgeSelect() {
       var select = document.getElementById('judge-select');
       if (!select) return;
@@ -330,18 +370,21 @@
           return '<option value="' + idx + '">' + escapeHtml(label) + '</option>';
         }).join('');
     }
+
     function isPosterAssigned(posterId) {
       if (!CURRENT_JUDGE) return false;
       var assigned = Array.isArray(CURRENT_JUDGE.assignedPosters) ? CURRENT_JUDGE.assignedPosters : [];
       if (assigned.length === 0) return true;
       return assigned.indexOf(String(posterId || '').trim().toUpperCase()) !== -1;
     }
+
     function showLoginView() {
       document.getElementById('view-login').classList.remove('hidden');
       document.getElementById('view-list').classList.add('hidden');
       document.getElementById('view-form').classList.add('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
     function onLoggedIn() {
       document.getElementById('view-login').classList.add('hidden');
       document.getElementById('view-list').classList.remove('hidden');
@@ -352,6 +395,7 @@
       renderPosters();
       loadData();
     }
+
     function loginJudge() {
       var select = document.getElementById('judge-select');
       var msg = document.getElementById('login-msg');
@@ -374,6 +418,7 @@
       } catch (e) {}
       onLoggedIn();
     }
+
     function logoutJudge() {
       CURRENT_JUDGE = null;
       ACTIVE_POSTER = null;
@@ -383,6 +428,7 @@
       document.getElementById('login-msg').innerText = '';
       showLoginView();
     }
+
     function renderCriteriaForm() {
       var container = document.getElementById('criteria-container');
       var lastPart = '';
@@ -412,6 +458,7 @@
       });
       container.innerHTML = html;
     }
+
     function setCriterion(idx, val) {
       var opts = CRITERIA_DEFS[idx].opts;
       var numVal = Number(val);
@@ -427,6 +474,7 @@
       });
       calcTotal();
     }
+
     function calcTotal() {
       var sum = 0;
       for (var i = 0; i < 16; i++) {
@@ -448,11 +496,13 @@
       }
       return rounded;
     }
+
     function resetFormScores() {
       for (var i = 0; i < 16; i++) setCriterion(i, 0);
       document.getElementById('note-input').value = '';
       calcTotal();
     }
+
     function loadData() {
       var container = document.getElementById('poster-container');
       container.innerHTML = '<div class="col-span-full">Đang kết nối tới Google Sheets...</div>';
@@ -470,6 +520,7 @@
             escapeHtml((err && err.message) ? err.message : String(err)) + '</div>';
         });
     }
+
     function renderPosters() {
       var container = document.getElementById('poster-container');
       if (!Array.isArray(POSTERS) || POSTERS.length === 0) {
@@ -504,6 +555,7 @@
                '</button>';
       }).join('');
     }
+
     function selectPosterById(id) {
       if (!CURRENT_JUDGE || !id) return;
       if (!isPosterAssigned(id)) {
@@ -525,11 +577,13 @@
       document.getElementById('judge-name').value = CURRENT_JUDGE.name;
       document.getElementById('status-msg').innerText = '';
       resetFormScores();
+
       var imgBox = document.getElementById('poster-image-box');
       var imgEl = document.getElementById('selected-poster-img');
       var imgLinkEl = document.getElementById('poster-image-external-link');
       var imgMsgEl = document.getElementById('poster-image-msg');
       var resolvedImg = normalizeImageUrl(found.imageUrl || '');
+
       if (imgBox && imgEl) {
         imgEl.classList.remove('max-h-none', 'w-full', 'cursor-zoom-out', 'hidden');
         imgEl.classList.add('max-h-96', 'w-auto', 'cursor-zoom-in');
@@ -552,10 +606,12 @@
           imgBox.classList.add('hidden');
         }
       }
+
       document.getElementById('view-list').classList.add('hidden');
       document.getElementById('view-form').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
     function handlePosterImageError() {
       var imgEl = document.getElementById('selected-poster-img');
       var imgMsgEl = document.getElementById('poster-image-msg');
@@ -565,6 +621,7 @@
         imgMsgEl.classList.remove('hidden');
       }
     }
+
     function togglePosterZoom() {
       var imgEl = document.getElementById('selected-poster-img');
       if (!imgEl || !imgEl.src) return;
@@ -577,6 +634,7 @@
         imgEl.classList.add('max-h-none', 'w-full', 'cursor-zoom-out');
       }
     }
+
     function backToList() {
       INITIAL_POSTER_ID = '';
       ACTIVE_POSTER = null;
@@ -584,6 +642,7 @@
       document.getElementById('view-list').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
     async function submitForm() {
       var judge = (CURRENT_JUDGE && CURRENT_JUDGE.name) ? CURRENT_JUDGE.name.trim() : '';
       var msgEl = document.getElementById('status-msg');
@@ -619,8 +678,9 @@
       try {
         var res = await callApi('saveScore', payload);
         var savedScore = (res && typeof res.total === 'number' && !isNaN(res.total)) ? res.total : effectiveTotal;
+        var payloadKey = String(payload.posterId || '').trim().toUpperCase();
         POSTERS = POSTERS.map(function(p) {
-          if (p.id === payload.posterId) {
+          if (String(p.id || '').trim().toUpperCase() === payloadKey) {
             return Object.assign({}, p, {
               judgeCount: res.judgeCount,
               maxJudges: res.maxJudges,
@@ -643,13 +703,16 @@
         btn.innerText = 'Gửi Kết Quả Chấm Điểm';
       }
     }
+
     function openScoreModal() {
       document.getElementById('score-modal').classList.remove('hidden');
       fetchScoreModalData();
     }
+
     function closeScoreModal() {
       document.getElementById('score-modal').classList.add('hidden');
     }
+
     function fetchScoreModalData() {
       var bodyEl = document.getElementById('score-modal-body');
       bodyEl.innerHTML = '<div class="py-6 text-center text-sm text-slate-500">Đang tải điểm từ Google Sheets...</div>';
@@ -663,6 +726,7 @@
             escapeHtml((err && err.message) ? err.message : String(err)) + '</div>';
         });
     }
+
     function renderScoreModal() {
       var bodyEl = document.getElementById('score-modal-body');
       var q = (document.getElementById('score-modal-search').value || '').trim().toLowerCase();
